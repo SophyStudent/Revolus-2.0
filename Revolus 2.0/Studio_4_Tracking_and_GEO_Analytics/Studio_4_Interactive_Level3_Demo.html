@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Revolus 2.0 Studio 4 - Tracking, Retention & GEO Analytics</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: #0b0f19; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+    header { background: #111827; border-bottom: 1px solid #1f2937; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-badge { background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; font-weight: 800; font-size: 13px; padding: 5px 10px; border-radius: 6px; }
+    .brand h1 { font-size: 16px; font-weight: 600; color: #f1f5f9; }
+
+    /* Level 1: Macro Retention & GEO Pulse */
+    .level-1-pulse { background: #111827; border-bottom: 1px solid #1f2937; padding: 14px 24px; display: flex; gap: 36px; align-items: center; }
+    .pulse-card { display: flex; flex-direction: column; gap: 4px; }
+    .pulse-label { font-size: 11px; text-transform: uppercase; color: #9ca3af; font-weight: 600; letter-spacing: 0.5px; }
+    .pulse-val { font-size: 22px; font-weight: 700; color: #6366f1; display: flex; align-items: center; gap: 6px; }
+    .pulse-val.success { color: #10b981; }
+    .pulse-val.highlight { color: #38bdf8; }
+    .pulse-sub { font-size: 11px; color: #6b7280; }
+
+    .main-content { flex: 1; display: flex; position: relative; overflow: hidden; }
+    .workspace { flex: 1; display: flex; flex-direction: column; padding: 20px 24px; overflow-y: auto; }
+
+    /* View Tabs */
+    .view-tabs { display: flex; gap: 12px; border-bottom: 1px solid #1f2937; margin-bottom: 20px; }
+    .view-tab { padding: 10px 16px; font-size: 13px; font-weight: 600; color: #9ca3af; cursor: pointer; border-bottom: 2px solid transparent; }
+    .view-tab.active { color: #6366f1; border-color: #6366f1; }
+
+    /* Table */
+    .table-container { background: #111827; border: 1px solid #1f2937; border-radius: 8px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th { background: #0b0f19; padding: 12px 16px; font-weight: 600; color: #9ca3af; border-bottom: 1px solid #1f2937; font-size: 12px; }
+    td { padding: 14px 16px; border-bottom: 1px solid #1f2937; color: #e5e7eb; }
+    tr:hover { background: #1a2234; cursor: pointer; }
+
+    .badge-geo { background: rgba(99, 102, 241, 0.2); color: #818cf8; border: 1px solid #6366f1; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge-cited { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge-miss { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+
+    /* Level 3 Slide-over Drawer */
+    .drawer { position: absolute; top: 0; right: -600px; width: 560px; height: 100%; background: #111827; border-left: 1px solid #1f2937; box-shadow: -10px 0 30px rgba(0,0,0,0.6); display: flex; flex-direction: column; transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1); z-index: 50; }
+    .drawer.open { right: 0; }
+
+    .drawer-header { padding: 18px 24px; border-bottom: 1px solid #1f2937; display: flex; justify-content: space-between; align-items: center; background: #0b0f19; }
+    .drawer-header h3 { font-size: 15px; font-weight: 700; color: #f9fafb; }
+    .close-btn { background: none; border: none; color: #9ca3af; font-size: 20px; cursor: pointer; }
+    .close-btn:hover { color: #f9fafb; }
+
+    .drawer-tabs { display: flex; background: #111827; border-bottom: 1px solid #1f2937; }
+    .d-tab { flex: 1; text-align: center; padding: 10px; font-size: 12px; font-weight: 600; color: #9ca3af; cursor: pointer; border-bottom: 2px solid transparent; }
+    .d-tab.active { color: #6366f1; border-color: #6366f1; background: #162032; }
+
+    .drawer-body { flex: 1; padding: 20px; overflow-y: auto; font-size: 12px; }
+
+    .ai-box { background: #0b0f19; border: 1px solid #1f2937; border-radius: 6px; padding: 14px; line-height: 1.6; color: #d1d5db; margin-bottom: 14px; }
+    .citation-pill { background: #1e1b4b; border: 1px solid #6366f1; color: #a5b4fc; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 11px; display: inline-block; margin-top: 8px; }
+
+    .stat-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #1f2937; }
+    .stat-row:last-child { border-bottom: none; }
+
+    .drawer-footer { padding: 16px 24px; border-top: 1px solid #1f2937; display: flex; gap: 12px; background: #0b0f19; }
+    .btn-report { flex: 1; background: #6366f1; color: white; border: none; border-radius: 6px; padding: 10px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .btn-report:hover { background: #4f46e5; }
+    .btn-recrawl { background: #1f2937; color: #e5e7eb; border: 1px solid #374151; border-radius: 6px; padding: 10px 16px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .btn-recrawl:hover { background: #374151; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo-badge">STUDIO 4</div>
+      <h1>Tracking, Retention & GEO Analytics Engine</h1>
+    </div>
+    <div style="font-size: 12px; color: #9ca3af;">
+      Client: <strong style="color: #6366f1;">Acme Enterprise (Multi-Tenant Portal Live)</strong>
+    </div>
+  </header>
+
+  <!-- Level 1: Macro Retention & GEO Pulse -->
+  <div class="level-1-pulse">
+    <div class="pulse-card">
+      <div class="pulse-label">Organic Visibility Index</div>
+      <div class="pulse-val">88.4 <span style="font-size: 12px; font-weight: normal; color: #9ca3af;">/ 100</span></div>
+      <div class="pulse-sub">+6.2 pts this month</div>
+    </div>
+    <div class="pulse-card">
+      <div class="pulse-label">GEO AI Citation Share</div>
+      <div class="pulse-val highlight">42.6%</div>
+      <div class="pulse-sub">Google AIO + Perplexity</div>
+    </div>
+    <div class="pulse-card">
+      <div class="pulse-label">Est. Organic Value</div>
+      <div class="pulse-val success">$148,200 <span style="font-size: 12px; font-weight: normal; color: #9ca3af;">/ mo</span></div>
+      <div class="pulse-sub">Google Ads CPC Eq.</div>
+    </div>
+    <div class="pulse-card">
+      <div class="pulse-label">Client Retention Health</div>
+      <div class="pulse-val success">96 / 100</div>
+      <div class="pulse-sub">Low churn probability</div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="workspace">
+      <!-- Level 2 Tabs -->
+      <div class="view-tabs">
+        <div class="view-tab active">View A: Hybrid Rank & AI Overview Tracker (340)</div>
+        <div class="view-tab">View B: Generative Engine Intelligence & Competitor Share</div>
+        <div class="view-tab">View C: White-Label Report Generator & Client Retention Hub</div>
+      </div>
+
+      <!-- Level 2 Table -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Tracked Query / Keyword</th>
+              <th>Classical Rank</th>
+              <th>7D Delta</th>
+              <th>AI Overview</th>
+              <th>GEO Citation</th>
+              <th>GA4 Revenue</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr onclick="openDrawer('seo-platform')">
+              <td><strong>enterprise seo automation platform</strong><br><span style="color: #6b7280; font-size: 11px;">US / Desktop • 8,400 Vol</span></td>
+              <td><strong style="color: #10b981;">#2</strong></td>
+              <td><span style="color: #10b981;">+3 ▲</span></td>
+              <td><span class="badge-geo">Active AIO</span></td>
+              <td><span class="badge-cited">Cited (Pos #1)</span></td>
+              <td><strong>$28,450</strong></td>
+              <td><button style="background: #6366f1; color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 11px;">Inspect GEO</button></td>
+            </tr>
+            <tr onclick="openDrawer('programmatic-seo')">
+              <td><strong>programmatic internal linking tool</strong><br><span style="color: #6b7280; font-size: 11px;">Global / Mobile • 4,200 Vol</span></td>
+              <td><strong style="color: #10b981;">#4</strong></td>
+              <td><span style="color: #10b981;">+1 ▲</span></td>
+              <td><span class="badge-geo">Active AIO</span></td>
+              <td><span class="badge-cited">Cited (Pos #2)</span></td>
+              <td><strong>$14,200</strong></td>
+              <td><button style="background: #1f2937; color: white; border: 1px solid #374151; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 11px;">Inspect GEO</button></td>
+            </tr>
+            <tr onclick="openDrawer('schema-generator')">
+              <td><strong>ai schema markup generator</strong><br><span style="color: #6b7280; font-size: 11px;">US / Desktop • 12,100 Vol</span></td>
+              <td><strong>#8</strong></td>
+              <td><span style="color: #ef4444;">-1 ▼</span></td>
+              <td><span class="badge-geo">Active AIO</span></td>
+              <td><span class="badge-miss">Not Cited</span></td>
+              <td><strong>$8,900</strong></td>
+              <td><button style="background: #1f2937; color: white; border: 1px solid #374151; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 11px;">Inspect GEO</button></td>
+            </tr>
+            <tr onclick="openDrawer('edge-seo')">
+              <td><strong>edge seo cloudflare worker redirects</strong><br><span style="color: #6b7280; font-size: 11px;">UK / Desktop • 2,900 Vol</span></td>
+              <td><strong style="color: #10b981;">#1</strong></td>
+              <td><span style="color: #9ca3af;">0 —</span></td>
+              <td><span style="color: #6b7280; font-size: 11px;">No AIO</span></td>
+              <td><span style="color: #6b7280; font-size: 11px;">N/A</span></td>
+              <td><strong>$19,100</strong></td>
+              <td><button style="background: #1f2937; color: white; border: 1px solid #374151; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 11px;">View Trends</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Level 3 Slide-over Drawer -->
+    <div class="drawer" id="slideDrawer">
+      <div class="drawer-header">
+        <div>
+          <span style="font-size: 11px; text-transform: uppercase; color: #818cf8; font-weight: 700;">Level 3 Attribution Drawer</span>
+          <h3 id="drawerTitle">Query: enterprise seo automation platform</h3>
+        </div>
+        <button class="close-btn" onclick="closeDrawer()">&times;</button>
+      </div>
+
+      <div class="drawer-tabs">
+        <div class="d-tab active" onclick="switchDTab('geo')">GEO & AI Overview</div>
+        <div class="d-tab" onclick="switchDTab('trajectory')">90D SERP Trajectory</div>
+        <div class="d-tab" onclick="switchDTab('revenue')">GA4 Revenue & Conversion</div>
+      </div>
+
+      <div class="drawer-body">
+        <!-- GEO Content -->
+        <div id="geoContent">
+          <div style="font-weight: 600; color: #9ca3af; margin-bottom: 8px;">Google AI Overview Live Synthesized Excerpt:</div>
+          <div class="ai-box">
+            "When selecting an enterprise SEO automation platform, systems like <strong>Revolus 2.0</strong> and Botify automate large-scale code injection, schema validation, and edge redirect routing. Revolus bridges diagnosis with autonomous pull requests..."
+            <br>
+            <div class="citation-pill">✓ Cited Link #1: revolus.com/features/enterprise-seo</div>
+          </div>
+
+          <div style="font-weight: 600; color: #9ca3af; margin-bottom: 8px;">Competitor Citation Benchmarking:</div>
+          <div style="background: #0b0f19; border: 1px solid #1f2937; border-radius: 6px; padding: 12px;">
+            <div class="stat-row">
+              <span>Revolus.com (Your Domain)</span>
+              <strong style="color: #10b981;">Position #1 in Carousel</strong>
+            </div>
+            <div class="stat-row">
+              <span>CompetitorA.com</span>
+              <span style="color: #e5e7eb;">Position #3 in Carousel</span>
+            </div>
+            <div class="stat-row">
+              <span>CompetitorB.com</span>
+              <span style="color: #ef4444;">Not Cited in AI Summary</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trajectory Content -->
+        <div id="trajectoryContent" style="display: none;">
+          <div style="font-weight: 600; color: #9ca3af; margin-bottom: 8px;">90-Day Rank Trajectory:</div>
+          <div style="background: #0b0f19; border: 1px solid #1f2937; border-radius: 6px; padding: 16px; text-align: center;">
+            <div style="font-size: 32px; font-weight: 700; color: #10b981;">#2 <span style="font-size: 14px; color: #9ca3af;">(Started at #14)</span></div>
+            <div style="font-size: 11px; color: #6b7280; margin-top: 4px;">Trajectory: Nov 1: #14 → Nov 15: #7 → Nov 27: #2</div>
+            <div style="margin-top: 14px; padding: 8px; background: rgba(99, 102, 241, 0.1); border: 1px solid #6366f1; border-radius: 4px; font-size: 11px; color: #a5b4fc;">
+              Algorithm Event: Google November 2026 Core Update (+4 rank surge detected)
+            </div>
+          </div>
+        </div>
+
+        <!-- Revenue Content -->
+        <div id="revenueContent" style="display: none;">
+          <div style="font-weight: 600; color: #9ca3af; margin-bottom: 8px;">GA4 & GSC Attributed Performance (Last 30 Days):</div>
+          <div style="background: #0b0f19; border: 1px solid #1f2937; border-radius: 6px; padding: 14px;">
+            <div class="stat-row">
+              <span>Organic Landing Page Clicks</span>
+              <strong>3,420 sessions</strong>
+            </div>
+            <div class="stat-row">
+              <span>Goal Conversion Rate</span>
+              <strong style="color: #10b981;">4.8% (164 Demo Bookings)</strong>
+            </div>
+            <div class="stat-row">
+              <span>Attributed Closed Pipeline</span>
+              <strong style="color: #38bdf8;">$28,450 ARR</strong>
+            </div>
+            <div class="stat-row">
+              <span>Equivalent Ad Cost (PPC Savings)</span>
+              <strong style="color: #f59e0b;">$11,628</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <button class="btn-report" onclick="alert('Added to Client White-Label PDF Report Queue!')">Export Slide to Client Report</button>
+        <button class="btn-recrawl" onclick="alert('On-demand SERP & GEO recrawl initiated via DataForSEO.')">Trigger Recrawl</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openDrawer(id) {
+      document.getElementById('slideDrawer').classList.add('open');
+      if (id === 'seo-platform') {
+        document.getElementById('drawerTitle').innerText = 'Query: enterprise seo automation platform';
+      } else if (id === 'programmatic-seo') {
+        document.getElementById('drawerTitle').innerText = 'Query: programmatic internal linking tool';
+      } else if (id === 'schema-generator') {
+        document.getElementById('drawerTitle').innerText = 'Query: ai schema markup generator';
+      } else if (id === 'edge-seo') {
+        document.getElementById('drawerTitle').innerText = 'Query: edge seo cloudflare worker redirects';
+      }
+    }
+
+    function closeDrawer() {
+      document.getElementById('slideDrawer').classList.remove('open');
+    }
+
+    function switchDTab(tab) {
+      document.querySelectorAll('.d-tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('geoContent').style.display = tab === 'geo' ? 'block' : 'none';
+      document.getElementById('trajectoryContent').style.display = tab === 'trajectory' ? 'block' : 'none';
+      document.getElementById('revenueContent').style.display = tab === 'revenue' ? 'block' : 'none';
+    }
+  </script>
+</body>
+</html>

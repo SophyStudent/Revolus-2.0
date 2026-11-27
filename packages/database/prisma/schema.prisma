@@ -1,0 +1,778 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [vector]
+}
+
+// ============================================================================
+// REVOLUS 2.0 MULTI-TENANT CORE & 4-STUDIO SCHEMA (PostgreSQL 16 + pgvector)
+// ============================================================================
+
+model Organization {
+  id                   String               @id @default(uuid()) @db.Uuid
+  clerkOrgId           String               @unique @map("clerk_org_id") @db.VarChar(255)
+  name                 String               @db.VarChar(255)
+  planTier             String               @default("STARTER") @map("plan_tier") @db.VarChar(50)
+  stripeCustomerId     String?              @map("stripe_customer_id") @db.VarChar(255)
+  stripeSubscriptionId String?              @map("stripe_subscription_id") @db.VarChar(255)
+  subscriptionStatus   String               @default("TRIALING") @map("subscription_status") @db.VarChar(50)
+  createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  workspaces           Workspace[]
+  members              OrganizationMember[]
+  usageRecords         UsageRecord[]
+
+  @@map("organizations")
+}
+
+model AppUser {
+  id          String               @id @default(uuid()) @db.Uuid
+  clerkUserId String               @unique @map("clerk_user_id") @db.VarChar(255)
+  email       String               @unique @db.VarChar(255)
+  fullName    String?              @map("full_name") @db.VarChar(255)
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  memberships OrganizationMember[]
+
+  @@map("users")
+}
+
+model Workspace {
+  id                   String               @id @default(uuid()) @db.Uuid
+  organizationId       String               @map("organization_id") @db.Uuid
+  organization         Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name                 String               @db.VarChar(255)
+  customDomain         String?              @map("custom_domain") @db.VarChar(255)
+  brandingConfig       Json                 @default("{}") @map("branding_config")
+  retentionHealthScore Int                  @default(100) @map("retention_health_score")
+  isLocalBusiness      Boolean              @default(false) @map("is_local_business")
+  createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  members              OrganizationMember[]
+  sites                Site[]
+  connectedPlatforms   PlatformConnection[]
+  crawlAudits          CrawlAudit[]
+  contentDrafts        ContentDraft[]
+  executionPatches     ExecutionPatch[]
+  outreachCampaigns    OutreachCampaign[]
+  trackedKeywords      TrackedKeyword[]
+  apiKeys              WorkspaceApiKey[]
+  webhooks             Webhook[]
+
+  @@index([organizationId])
+  @@map("workspaces")
+}
+
+model OrganizationMember {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String       @map("user_id") @db.Uuid
+  user           AppUser      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspaceId    String?      @map("workspace_id") @db.Uuid
+  workspace      Workspace?   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  role           String       @db.VarChar(50) // SUPER_ADMIN, AGENCY_ADMIN, SEO_LEAD, DEVELOPER, CLIENT_VIEWER
+
+  @@unique([organizationId, userId, workspaceId])
+  @@map("organization_members")
+}
+
+model UsageRecord {
+  id                  String       @id @default(uuid()) @db.Uuid
+  organizationId      String       @map("organization_id") @db.Uuid
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  billingPeriod       String       @map("billing_period") @db.VarChar(7) // YYYY-MM
+  crawledPagesUsed    Int          @default(0) @map("crawled_pages_used")
+  keywordsTrackedUsed Int          @default(0) @map("keywords_tracked_used")
+  geoPromptsUsed      Int          @default(0) @map("geo_prompts_used")
+  aiCreditsUsed       Int          @default(0) @map("ai_credits_used")
+  apiCogsUsd          Decimal      @default(0) @map("api_cogs_usd") @db.Decimal(10, 4)
+
+  @@unique([organizationId, billingPeriod])
+  @@map("usage_records")
+}
+
+model Site {
+  id                 String               @id @default(uuid()) @db.Uuid
+  workspaceId        String               @map("workspace_id") @db.Uuid
+  workspace          Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  domain             String               @db.VarChar(255)
+  cmsType            String               @default("CUSTOM") @map("cms_type") @db.VarChar(50)
+  githubRepo         String?              @map("github_repo") @db.VarChar(255)
+  cloudflareZoneId   String?              @map("cloudflare_zone_id") @db.VarChar(255)
+  edgeMode           String               @default("NONE") @map("edge_mode") @db.VarChar(50)
+  isLocalBusiness    Boolean              @default(false) @map("is_local_business")
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  connectedPlatforms PlatformConnection[]
+  crawlAudits        CrawlAudit[]
+  contentDrafts      ContentDraft[]
+  localProfiles      LocalProfile[]
+  executionPatches   ExecutionPatch[]
+  outreachCampaigns  OutreachCampaign[]
+  trackedKeywords    TrackedKeyword[]
+
+  @@index([workspaceId, domain])
+  @@map("sites")
+}
+
+model PlatformConnection {
+  id                   String    @id @default(uuid()) @db.Uuid
+  workspaceId          String    @map("workspace_id") @db.Uuid
+  workspace            Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  siteId               String    @map("site_id") @db.Uuid
+  site                 Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  platform             String    @db.VarChar(50) // GSC, GA4, GBP, GITHUB, CLOUDFLARE, WORDPRESS, SHOPIFY, WEBFLOW, META
+  encryptedCredentials String    @map("encrypted_credentials") @db.Text
+  expiresAt            DateTime? @map("expires_at") @db.Timestamptz(6)
+  status               String    @default("ACTIVE") @db.VarChar(30)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([workspaceId, siteId])
+  @@map("connected_platforms")
+}
+
+model CrawlAudit {
+  id               String        @id @default(uuid()) @db.Uuid
+  workspaceId      String        @map("workspace_id") @db.Uuid
+  workspace        Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  siteId           String        @map("site_id") @db.Uuid
+  site             Site          @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  status           String        @db.VarChar(30) // CREATED, QUEUED, CRAWLING, SCORING, COMPLETED, FAILED
+  healthScore      Int           @default(0) @map("health_score")
+  moduleScores     Json          @default("{}") @map("module_scores")
+  pagesCrawled     Int           @default(0) @map("pages_crawled")
+  brokenLinksCount Int           @default(0) @map("broken_links_count")
+  cwvSummary       Json          @default("{}") @map("cwv_summary")
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  auditMetrics     AuditMetric[]
+  domAnomalies     DomAnomaly[]
+
+  @@index([workspaceId, siteId, createdAt(sort: Desc)], map: "idx_audits_ws_site_time")
+  @@map("crawl_audits")
+}
+
+model MetricDefinition {
+  id           Int      @id @default(autoincrement())
+  metricKey    String   @unique @map("metric_key") @db.VarChar(150)
+  studio       String   @default("STUDIO_2") @db.VarChar(20)
+  module       String   @db.VarChar(50)
+  category     String   @db.VarChar(100)
+  subcategory  String?  @db.VarChar(100)
+  name         String   @db.VarChar(200)
+  valueType    String   @map("value_type") @db.VarChar(30)
+  dataSource   String   @map("data_source") @db.VarChar(100)
+  weight       Decimal  @default(1.0) @db.Decimal(6, 2)
+  impactLevel  String?  @map("impact_level") @db.VarChar(20)
+  description  String?  @db.Text
+  whyItMatters String?  @map("why_it_matters") @db.Text
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([studio, module])
+  @@map("metric_definitions")
+}
+
+model AuditMetric {
+  id              String     @id @default(uuid()) @db.Uuid
+  auditId         String     @map("audit_id") @db.Uuid
+  audit           CrawlAudit @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  metricKey       String     @map("metric_key") @db.VarChar(150)
+  valueJson       Json       @map("value_json")
+  normalizedScore Int?       @map("normalized_score")
+  status          String     @db.VarChar(20) // PASS, WARNING, FAIL
+
+  @@index([auditId, metricKey])
+  @@map("audit_metrics")
+}
+
+model DomAnomaly {
+  id             String     @id @default(uuid()) @db.Uuid
+  auditId        String     @map("audit_id") @db.Uuid
+  audit          CrawlAudit @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  url            String     @db.Text
+  selectorPath   String     @map("selector_path") @db.Text
+  xpath          String     @db.Text
+  severity       String     @db.VarChar(20) // P0, P1, P2
+  issueType      String     @map("issue_type") @db.VarChar(100)
+  rawNodeHtml    String     @map("raw_node_html") @db.Text
+  recommendedFix String     @map("recommended_fix") @db.Text
+
+  @@index([auditId, severity])
+  @@map("dom_anomalies")
+}
+
+model ContentDraft {
+  id              String                       @id @default(uuid()) @db.Uuid
+  workspaceId     String                       @map("workspace_id") @db.Uuid
+  workspace       Workspace                    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  siteId          String                       @map("site_id") @db.Uuid
+  site            Site                         @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  targetUrl       String                       @map("target_url") @db.Text
+  targetKeyword   String                       @map("target_keyword") @db.Text
+  titleTag        String?                      @map("title_tag") @db.Text
+  metaDescription String?                      @map("meta_description") @db.Text
+  bodyHtml        String?                      @map("body_html") @db.Text
+  liveScore       Int                          @default(0) @map("live_score")
+  generatedSchema Json?                        @map("generated_schema")
+  embedding       Unsupported("vector(1536)")?
+  updatedAt       DateTime                     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([workspaceId, siteId], map: "idx_drafts_ws_site")
+  @@map("content_drafts")
+}
+
+model LocalProfile {
+  id                  String   @id @default(uuid()) @db.Uuid
+  siteId              String   @map("site_id") @db.Uuid
+  site                Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  gbpLocationId       String?  @map("gbp_location_id") @db.VarChar(255)
+  completenessScore   Int      @default(0) @map("completeness_score")
+  napConsistencyScore Int      @default(0) @map("nap_consistency_score")
+  avgRating           Decimal? @map("avg_rating") @db.Decimal(3, 2)
+  reviewCount         Int      @default(0) @map("review_count")
+  citationsJson       Json     @default("[]") @map("citations_json")
+  updatedAt           DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("local_profiles")
+}
+
+model ExecutionPatch {
+  id                String             @id @default(uuid()) @db.Uuid
+  workspaceId       String             @map("workspace_id") @db.Uuid
+  workspace         Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  siteId            String             @map("site_id") @db.Uuid
+  site              Site               @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  safetyTier        String             @map("safety_tier") @db.VarChar(20) // TIER_1_AUTO, TIER_2_PR, TIER_3_REVIEW
+  patchType         String             @map("patch_type") @db.VarChar(50)
+  status            String             @db.VarChar(50) // STAGED, APPROVED, LIVE, ROLLEDBACK, FAILED
+  targetEngine      String             @map("target_engine") @db.VarChar(50)
+  targetUrl         String?            @map("target_url") @db.Text
+  beforeDiff        String?            @map("before_diff") @db.Text
+  afterDiff         String?            @map("after_diff") @db.Text
+  prNumber          Int?               @map("pr_number")
+  prUrl             String?            @map("pr_url") @db.Text
+  confidenceScore   Decimal            @map("confidence_score") @db.Decimal(5, 2)
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  rollbackSnapshots RollbackSnapshot[]
+
+  @@index([workspaceId, status, createdAt(sort: Desc)], map: "idx_patches_ws_status")
+  @@map("execution_patches")
+}
+
+model RollbackSnapshot {
+  id                    String         @id @default(uuid()) @db.Uuid
+  patchId               String         @map("patch_id") @db.Uuid
+  patch                 ExecutionPatch @relation(fields: [patchId], references: [id], onDelete: Cascade)
+  preMutationDomBlobUrl String         @map("pre_mutation_dom_blob_url") @db.Text
+  sha256Hash            String         @map("sha256_hash") @db.VarChar(64)
+  kvCacheKey            String         @map("kv_cache_key") @db.VarChar(255)
+  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("rollback_snapshots")
+}
+
+model OutreachCampaign {
+  id             String    @id @default(uuid()) @db.Uuid
+  workspaceId    String    @map("workspace_id") @db.Uuid
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  siteId         String    @map("site_id") @db.Uuid
+  site           Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  prospectDomain String    @map("prospect_domain") @db.VarChar(255)
+  contactEmail   String?   @map("contact_email") @db.VarChar(255)
+  campaignType   String    @map("campaign_type") @db.VarChar(50) // BROKEN_LINK, UNLINKED_MENTION, LINK_GAP
+  status         String    @default("PROSPECT") @db.VarChar(30)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([workspaceId, siteId, status], map: "idx_outreach_ws_site")
+  @@map("outreach_campaigns")
+}
+
+model TrackedKeyword {
+  id             String        @id @default(uuid()) @db.Uuid
+  workspaceId    String        @map("workspace_id") @db.Uuid
+  workspace      Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  siteId         String        @map("site_id") @db.Uuid
+  site           Site          @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  keyword        String        @db.Text
+  location       String        @default("US") @db.VarChar(10)
+  device         String        @default("desktop") @db.VarChar(10)
+  currentRank    Int?          @map("current_rank")
+  sevenDayDelta  Int           @default(0) @map("seven_day_delta")
+  searchVolume   Int?          @map("search_volume")
+  cpc            Decimal?      @db.Decimal(10, 2)
+  geoCitations   GeoCitation[]
+
+  @@index([workspaceId, siteId], map: "idx_keywords_ws_site")
+  @@map("tracked_keywords")
+}
+
+model GeoCitation {
+  id                  String         @id @default(uuid()) @db.Uuid
+  keywordId           String         @map("keyword_id") @db.Uuid
+  keyword             TrackedKeyword @relation(fields: [keywordId], references: [id], onDelete: Cascade)
+  engine              String         @db.VarChar(50) // GOOGLE_AIO, PERPLEXITY, SEARCHGPT, GEMINI
+  isCited             Boolean        @default(false) @map("is_cited")
+  citationPosition    Int?           @map("citation_position")
+  sentiment           String?        @db.VarChar(20)
+  synthesizedExcerpt  String?        @map("synthesized_excerpt") @db.Text
+  competitorCitations Json           @default("[]") @map("competitor_citations")
+  scrapedAt           DateTime       @default(now()) @map("scraped_at") @db.Timestamptz(6)
+
+  @@index([keywordId, engine, scrapedAt(sort: Desc)])
+  @@map("geo_citations")
+}
+
+model WorkspaceApiKey {
+  id           String    @id @default(uuid()) @db.Uuid
+  workspaceId  String    @map("workspace_id") @db.Uuid
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name         String    @db.VarChar(100)
+  keyHash      String    @unique @map("key_hash") @db.VarChar(128)
+  scopes       String[]
+  rateLimitRpm Int       @default(60) @map("rate_limit_rpm")
+  lastUsedAt   DateTime? @map("last_used_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("api_keys")
+}
+
+model Webhook {
+  id              String    @id @default(uuid()) @db.Uuid
+  workspaceId     String    @map("workspace_id") @db.Uuid
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  targetUrl       String    @map("target_url") @db.Text
+  secretEncrypted String    @map("secret_encrypted") @db.Text
+  events          String[]
+  isActive        Boolean   @default(true) @map("is_active")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("webhooks")
+}
+
+model WorkspaceAuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  workspaceId    String?  @map("workspace_id") @db.Uuid
+  actorUserId    String?  @map("actor_user_id") @db.Uuid
+  action         String   @db.VarChar(100)
+  resourceType   String   @map("resource_type") @db.VarChar(100)
+  resourceId     String   @map("resource_id") @db.VarChar(100)
+  beforeState    Json?    @map("before_state")
+  afterState     Json?    @map("after_state")
+  ipAddress      String?  @map("ip_address") @db.VarChar(45)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+// ============================================================================
+// PRESERVED V1 SCANNER & SCORING MODELS (Transitional Compatibility)
+// ============================================================================
+
+model User {
+  id                 String              @id @default(cuid())
+  email              String              @unique
+  name               String?
+  projects           Project[]
+  connectedPlatforms ConnectedPlatform[]
+  alertConfigs       AlertConfig[]
+  subscription       Subscription?
+  apiKeys            ApiKey[]
+  auditLogs          AuditLog[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+}
+
+model Project {
+  id                         String              @id @default(cuid())
+  domain                     String
+  name                       String?
+  userId                     String
+  user                       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  facebookPageId             String?
+  instagramBusinessAccountId String?
+  scans                      Scan[]
+  audits                     Audit[]
+  connectedPlatforms         ConnectedPlatform[]
+  fixLogs                    FixLog[]
+  alertConfigs               AlertConfig[]
+  competitors                Competitor[]
+  createdAt                  DateTime            @default(now())
+  updatedAt                  DateTime            @updatedAt
+}
+
+model Scan {
+  id              String           @id @default(cuid())
+  projectId       String?
+  project         Project?         @relation(fields: [projectId], references: [id])
+  url             String
+  type            String // 'audit', 'competitor', 'keyword'
+  status          String // 'pending', 'processing', 'completed', 'failed'
+  results         ScanResult[]
+  metrics         Metric[]
+  issues          Issue[]
+  recommendations Recommendation[]
+  auditScores     AuditScore[]     @relation("AuditScore")
+  startedAt       DateTime         @default(now())
+  completedAt     DateTime?
+}
+
+model ScanResult {
+  id        String   @id @default(cuid())
+  scanId    String
+  scan      Scan     @relation(fields: [scanId], references: [id])
+  metricId  String?
+  metric    Metric?  @relation(fields: [metricId], references: [id], onDelete: Cascade)
+  category  String // 'seo', 'performance', 'security'
+  data      Json
+  score     Int?
+  createdAt DateTime @default(now())
+}
+
+model Audit {
+  id              String           @id @default(cuid())
+  name            String
+  projectId       String
+  project         Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  startDate       DateTime         @default(now())
+  endDate         DateTime?
+  scanType        String // 'full', 'quick', 'keyword-focused'
+  modulesIncluded String[] // onsite, onpage, social, ai_visibility, paid, competition, local
+  status          String           @default("created")
+  overallScore    Int?
+  totalScans      Int              @default(0)
+  totalIssues     Int              @default(0)
+  auditScores     AuditScore?
+  metrics         Metric[]
+  issues          Issue[]
+  recommendations Recommendation[]
+  crawlResults    CrawlResult[]
+  alertConfigs    AlertConfig[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model Metric {
+  id              String           @id @default(cuid())
+  metricId        String           @unique
+  name            String
+  module          String
+  category        String
+  subCategory     String
+  type            String
+  value           Json?
+  unit            String?
+  status          String           @default("pending")
+  weight          Int?
+  impactLevel     String?
+  description     String?
+  whyItMatters    String?
+  issues          Issue[]          @relation("IssueToMetric")
+  recommendations Recommendation[]
+  scanResults     ScanResult[]
+  auditId         String?
+  audit           Audit?           @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  scanId          String?
+  scan            Scan?            @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model Issue {
+  id              String           @id @default(cuid())
+  issueId         String           @unique
+  title           String
+  module          String
+  category        String
+  subCategory     String
+  metricId        String
+  metric          Metric           @relation("IssueToMetric", fields: [metricId], references: [id], onDelete: Cascade)
+  severity        String
+  priority        String
+  status          String           @default("open")
+  description     String
+  impact          String?
+  currentValue    Json?
+  expectedValue   Json?
+  pageUrl         String?
+  element         String?
+  type            String?
+  metricValue     Json?
+  recommendations Recommendation[]
+  detectedAt      DateTime         @default(now())
+  auditId         String?
+  audit           Audit?           @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  scanId          String?
+  scan            Scan?            @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  fixLogs         FixLog[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model Recommendation {
+  id                 String   @id @default(cuid())
+  recommendationId   String   @unique
+  title              String
+  module             String
+  category           String
+  subCategory        String
+  issueId            String
+  issue              Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  metricId           String
+  metric             Metric   @relation(fields: [metricId], references: [id], onDelete: Cascade)
+  description        String
+  steps              String[]
+  example            String?
+  expectedImpact     String?
+  impactLevel        String?
+  effortLevel        String?
+  difficulty         String?
+  estimatedTime      String?
+  implementationType String?
+  applicability      String?
+  conditions         String?
+  priority           String?
+  status             String   @default("pending")
+  auditId            String?
+  audit              Audit?   @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  scanId             String?
+  scan               Scan?    @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  fixLogs            FixLog[]
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model AuditScore {
+  id                       String   @id @default(cuid())
+  auditId                  String   @unique
+  audit                    Audit    @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  scanId                   String?
+  scan                     Scan?    @relation("AuditScore", fields: [scanId], references: [id], onDelete: Cascade)
+  overallScore             Int      @default(0)
+  onsiteScore              Int      @default(0)
+  onpageScore              Int      @default(0)
+  socialScore              Int      @default(0)
+  aiVisibilityScore        Int      @default(0)
+  paidScore                Int      @default(0)
+  competitionScore         Int      @default(0)
+  localScore               Int      @default(0)
+  criticalIssues           Int      @default(0)
+  highIssues               Int      @default(0)
+  mediumIssues             Int      @default(0)
+  lowIssues                Int      @default(0)
+  pendingRecommendations   Int      @default(0)
+  appliedRecommendations   Int      @default(0)
+  dismissedRecommendations Int      @default(0)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+}
+
+model ConnectedPlatform {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId        String
+  project          Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  platform         String
+  displayName      String?
+  accessToken      String
+  refreshToken     String?
+  tokenType        String?
+  expiresAt        DateTime?
+  platformUserId   String?
+  platformSiteId   String?
+  scopes           String[]
+  isActive         Boolean   @default(true)
+  lastUsedAt       DateTime?
+  lastSyncAt       DateTime?
+  needsReauth      Boolean   @default(false)
+  lastErrorMessage String?
+  fixLogs          FixLog[]
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model FixLog {
+  id                  String             @id @default(cuid())
+  projectId           String
+  project             Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  recommendationId    String
+  recommendation      Recommendation     @relation(fields: [recommendationId], references: [id], onDelete: Cascade)
+  issueId             String
+  issue               Issue              @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  platform            String?
+  connectedPlatformId String?
+  connectedPlatform   ConnectedPlatform? @relation(fields: [connectedPlatformId], references: [id], onDelete: SetNull)
+  fixType             String
+  beforeSnapshot      Json?
+  afterSnapshot       Json?
+  changesSummary      String?
+  status              String             @default("pending")
+  executedAt          DateTime?
+  executedBy          String?
+  validationStatus    String?
+  validatedAt         DateTime?
+  impactScoreGain     Int?
+  approvalRequired    Boolean            @default(false)
+  approvedBy          String?
+  approvedAt          DateTime?
+  approvalNotes       String?
+  canRollback         Boolean            @default(true)
+  rolledBackAt        DateTime?
+  rolledBackReason    String?
+  errorMessage        String?
+  errorStack          String?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+}
+
+model AlertConfig {
+  id                   String    @id @default(cuid())
+  projectId            String
+  project              Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId               String
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name                 String
+  description          String?
+  scanFrequency        String
+  scanTime             String?
+  scanType             String?
+  pageUrls             String[]
+  modules              String[]
+  alertOnIssueDetected Boolean   @default(true)
+  alertOnScoreChange   Boolean   @default(true)
+  scoreChangeThreshold Int?
+  alertOnNewCritical   Boolean   @default(true)
+  alertOnNewHigh       Boolean   @default(true)
+  notificationChannels String[]
+  email                String?
+  slackWebhook         String?
+  webhookUrl           String?
+  webhookSecret        String?
+  isActive             Boolean   @default(true)
+  nextRunAt            DateTime?
+  lastRunAt            DateTime?
+  auditId              String?
+  audit                Audit?    @relation(fields: [auditId], references: [id], onDelete: SetNull)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+}
+
+model Subscription {
+  id                    String    @id @default(cuid())
+  userId                String    @unique
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tier                  String    @default("free")
+  status                String    @default("active")
+  stripePriceId         String?
+  stripeSubscriptionId  String?
+  stripeCustomerId      String?
+  maxProjects           Int       @default(1)
+  maxScansPerMonth      Int       @default(10)
+  maxAuditHistory       Int       @default(30)
+  enableBulkScans       Boolean   @default(false)
+  enableAutoMonitoring  Boolean   @default(false)
+  enableExecutionEngine Boolean   @default(false)
+  enableAllModules      Boolean   @default(false)
+  currentPeriodStart    DateTime?
+  currentPeriodEnd      DateTime?
+  trialEndsAt           DateTime?
+  cancelledAt           DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  key        String    @unique
+  scopes     String[]
+  rateLimit  Int?
+  lastUsedAt DateTime?
+  usageCount Int       @default(0)
+  isActive   Boolean   @default(true)
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action       String
+  resource     String
+  resourceId   String
+  oldValue     Json?
+  newValue     Json?
+  ipAddress    String?
+  userAgent    String?
+  status       String   @default("success")
+  errorMessage String?
+  createdAt    DateTime @default(now())
+}
+
+model CrawlResult {
+  id                 String              @id @default(cuid())
+  auditId            String?
+  audit              Audit?              @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  url                String
+  statusCode         Int?
+  rawHtml            String?
+  htmlHash           String?
+  contentType        String?
+  contentLength      Int?
+  headers            Json?
+  jsRendered         Boolean             @default(false)
+  renderedHtml       String?
+  responseTime       Int?
+  tlsVersion         String?
+  errorMessage       String?
+  contentFingerprint ContentFingerprint?
+  createdAt          DateTime            @default(now())
+}
+
+model ContentFingerprint {
+  id               String      @id @default(cuid())
+  crawlResultId    String      @unique
+  crawlResult      CrawlResult @relation(fields: [crawlResultId], references: [id], onDelete: Cascade)
+  url              String
+  domain           String
+  contentHash      String
+  simhash          String
+  ngramHashes      String[]
+  sentenceHashes   String[]
+  paragraphCount   Int
+  sentenceCount    Int
+  wordCount        Int
+  uniqueNgramRatio Float?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([contentHash])
+  @@index([simhash])
+  @@index([domain])
+}
+
+model Competitor {
+  id              String    @id @default(cuid())
+  projectId       String
+  project         Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  domain          String
+  name            String?
+  isAutoDetected  Boolean   @default(true)
+  detectionMethod String?
+  nextAuditAt     DateTime?
+  lastAuditAt     DateTime?
+  lastScore       Int?
+  previousScore   Int?
+  scoreChange     Int?
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Revolus Studio 2 - Level 3 DOM Inspector Demo</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #08090C;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen relative flex">
+
+  <!-- ================= BACKGROUND (Studio 2 Live Content Editor - Dimmed) ================= -->
+  <div class="w-full min-h-screen p-6 opacity-30 filter blur-[1px] pointer-events-none select-none flex gap-6">
+    <!-- Left Editor Mock -->
+    <div class="w-3/5 bg-[#111318] p-5 rounded-xl border border-white/5 space-y-4">
+      <div class="h-6 w-48 bg-white/10 rounded"></div>
+      <div class="h-10 w-full bg-white/5 rounded"></div>
+      <div class="h-40 w-full bg-white/5 rounded"></div>
+    </div>
+    <!-- Right Sidebar Mock -->
+    <div class="w-2/5 bg-[#111318] p-5 rounded-xl border border-white/5 space-y-4">
+      <div class="w-24 h-24 mx-auto rounded-full border-4 border-emerald-500/30 flex items-center justify-center font-bold text-2xl text-emerald-400">84</div>
+      <div class="space-y-2">
+        <div class="h-8 bg-white/5 rounded"></div>
+        <div class="h-8 bg-white/5 rounded"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FOREGROUND: LEVEL 3 SLIDE-OVER DRAWER ================= -->
+  <aside class="fixed right-0 top-0 bottom-0 w-full max-w-[620px] bg-[#111318] border-l border-white/10 shadow-2xl flex flex-col z-50">
+    
+    <!-- Drawer Header -->
+    <div class="p-5 border-b border-white/10 flex items-start justify-between bg-[#161922]">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">Level 3 Diagnostic Inspector</span>
+          <span class="text-[11px] text-gray-400">Playwright DOM & PSI Live</span>
+        </div>
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <span>Issue: Mobile LCP Exceeds Benchmark (4.2s)</span>
+        </h2>
+        <div class="flex items-center gap-3 mt-2 text-xs">
+          <span class="text-gray-400">Current: <strong class="text-red-400">4.2s</strong></span>
+          <span class="text-gray-600">•</span>
+          <span class="text-gray-400">Google Target: <strong class="text-emerald-400">&lt; 2.5s</strong></span>
+          <span class="text-gray-600">•</span>
+          <span class="text-gray-400">Impact: <strong class="text-amber-400">High (-12 pts)</strong></span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="w-7 h-7 rounded flex items-center justify-center bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white">✕</button>
+      </div>
+    </div>
+
+    <!-- Drawer Scrollable Content -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-6 text-sm">
+      
+      <!-- Offending DOM Element -->
+      <section>
+        <div class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Offending DOM Node Selector</div>
+        <div class="p-3 rounded-lg bg-[#0A0C10] border border-white/10 font-mono text-xs text-purple-300">
+          body &gt; div#__next &gt; main &gt; section.hero &gt; div.banner-img &gt; img[src="/hero-banner.png"]
+        </div>
+        <p class="text-[11px] text-gray-400 mt-1.5">
+          Uncompressed image (2.4 MB PNG) without explicit width/height causing both LCP delay and visual layout shift (CLS).
+        </p>
+      </section>
+
+      <!-- Network & Rendering Waterfall -->
+      <section>
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Critical Render Path Waterfall</div>
+          <span class="text-[11px] text-gray-500">Total Delay: 3,120ms</span>
+        </div>
+        <div class="space-y-2 border border-white/5 rounded-lg p-3 bg-white/[0.01]">
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-gray-300">TTFB (Server Response)</span>
+              <span class="text-emerald-400">220ms (Fast)</span>
+            </div>
+            <div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+              <div class="bg-emerald-400 h-full w-[12%]"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-gray-300">Render-Blocking Stylesheet (theme.css)</span>
+              <span class="text-amber-400">480ms (Defer Recommended)</span>
+            </div>
+            <div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+              <div class="bg-amber-400 h-full w-[35%] ml-[12%]"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-gray-300">Hero Image Download (hero-banner.png)</span>
+              <span class="text-red-400">2,420ms (Critical Blocker)</span>
+            </div>
+            <div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+              <div class="bg-red-400 h-full w-[65%] ml-[35%]"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Proposed Remediation -->
+      <section>
+        <div class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Autonomous Remediation Payload</div>
+        <div class="bg-[#0A0C10] border border-white/10 rounded-lg p-3 font-mono text-[11px] text-gray-300">
+<pre class="text-emerald-400">// Proposed Auto-Fix: Convert to WebP & Add Preload Link
+&lt;link rel="preload" as="image" href="/hero-banner.webp" type="image/webp" /&gt;
+&lt;img src="/hero-banner.webp" width="1200" height="630" loading="eager" fetchpriority="high" /&gt;
+<span class="text-gray-500">// Result: Drops asset size from 2.4 MB to 180 KB (-92%). Estimated LCP: 1.4s.</span></pre>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Drawer Footer Actions -->
+    <div class="p-4 border-t border-white/10 bg-[#161922] flex items-center justify-between">
+      <div class="text-xs text-gray-400">
+        Estimated Score Boost: <span class="text-emerald-400 font-bold">+12 Points</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-white">View DOM Tree</button>
+        <button class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white shadow-lg shadow-purple-600/30">
+          ⚡ Send to Execution Inbox
+        </button>
+      </div>
+    </div>
+
+  </aside>
+
+</body>
+</html>

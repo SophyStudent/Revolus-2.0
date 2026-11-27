@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Revolus Studio 1 - Level 3 Slide-Over Drawer Demo</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #08090C;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen relative flex">
+
+  <!-- ================= BACKGROUND (Studio 1 Dashboard - Dimmed) ================= -->
+  <div class="w-full min-h-screen p-6 opacity-35 filter blur-[1px] pointer-events-none select-none">
+    <!-- Header -->
+    <div class="flex items-center justify-between pb-4 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center font-bold text-white">R</div>
+        <span class="font-bold text-lg tracking-tight">REVOLUS</span>
+        <span class="text-xs px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Intelligence Studio</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-gray-400">acme-corp.com vs 3 competitors</span>
+      </div>
+    </div>
+
+    <!-- Level 1 Mock Bar -->
+    <div class="grid grid-cols-3 gap-4 my-6">
+      <div class="bg-[#111318] p-4 rounded-xl border border-white/5">
+        <div class="text-xs text-gray-400">Market Share</div>
+        <div class="text-xl font-bold text-emerald-400 mt-1">28.4%</div>
+      </div>
+      <div class="bg-[#111318] p-4 rounded-xl border border-white/5">
+        <div class="text-xs text-gray-400">Untapped Value</div>
+        <div class="text-xl font-bold text-emerald-400 mt-1">$14,250/mo</div>
+      </div>
+      <div class="bg-[#111318] p-4 rounded-xl border border-white/5">
+        <div class="text-xs text-gray-400">Competitor Ad Spend</div>
+        <div class="text-xl font-bold text-purple-400 mt-1">$42,800/mo</div>
+      </div>
+    </div>
+
+    <!-- Level 2 Mock Table -->
+    <div class="bg-[#111318] rounded-xl border border-white/5 p-4">
+      <div class="text-sm font-semibold mb-3">High-Value Keyword Gaps</div>
+      <div class="space-y-2">
+        <div class="p-3 rounded bg-white/[0.02] border border-white/5 flex justify-between text-xs">
+          <span class="text-purple-300 font-medium">enterprise seo platform</span>
+          <span class="text-gray-400">18,200/mo</span>
+          <span class="text-amber-400 font-bold">58 Med</span>
+          <span class="text-emerald-400">Commercial</span>
+        </div>
+        <div class="p-3 rounded bg-white/[0.02] border border-white/5 flex justify-between text-xs">
+          <span>seo automation tools</span>
+          <span class="text-gray-400">12,400/mo</span>
+          <span class="text-emerald-400 font-bold">34 Easy</span>
+          <span class="text-emerald-400">Transactional</span>
+        </div>
+        <div class="p-3 rounded bg-white/[0.02] border border-white/5 flex justify-between text-xs">
+          <span>b2b backlink analysis</span>
+          <span class="text-gray-400">8,900/mo</span>
+          <span class="text-amber-400 font-bold">52 Med</span>
+          <span class="text-purple-400">Informational</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FOREGROUND: LEVEL 3 SLIDE-OVER DRAWER ================= -->
+  <aside class="fixed right-0 top-0 bottom-0 w-full max-w-[620px] bg-[#111318] border-l border-white/10 shadow-2xl flex flex-col z-50">
+    
+    <!-- Drawer Header -->
+    <div class="p-5 border-b border-white/10 flex items-start justify-between bg-[#161922]">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20">Level 3 Diagnostic Inspector</span>
+          <span class="text-[11px] text-gray-400">DataForSEO Labs Live</span>
+        </div>
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <span>"enterprise seo platform"</span>
+        </h2>
+        <div class="flex items-center gap-3 mt-2 text-xs">
+          <span class="text-gray-400">Volume: <strong class="text-white">18,200/mo</strong></span>
+          <span class="text-gray-600">•</span>
+          <span class="text-gray-400">CPC: <strong class="text-emerald-400">$6.40</strong></span>
+          <span class="text-gray-600">•</span>
+          <span class="text-gray-400">Intent: <strong class="text-cyan-400">Commercial</strong></span>
+          <span class="text-gray-600">•</span>
+          <span class="text-gray-400">KD: <strong class="text-amber-400">58/100</strong></span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="px-2.5 py-1 text-xs rounded bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300">CSV</button>
+        <button class="w-7 h-7 rounded flex items-center justify-center bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white">✕</button>
+      </div>
+    </div>
+
+    <!-- Drawer Scrollable Content -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-6 text-sm">
+      
+      <!-- SERP Features -->
+      <section>
+        <div class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5">SERP Feature Ownership</div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="p-2.5 rounded-lg bg-white/[0.02] border border-white/5">
+            <div class="text-[11px] text-gray-400">Featured Snippet</div>
+            <div class="text-xs font-semibold text-amber-400 mt-0.5">Competitor A</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-white/[0.02] border border-white/5">
+            <div class="text-[11px] text-gray-400">People Also Ask</div>
+            <div class="text-xs font-semibold text-cyan-400 mt-0.5">4 Questions</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-white/[0.02] border border-white/5">
+            <div class="text-[11px] text-gray-400">Google Ads</div>
+            <div class="text-xs font-semibold text-purple-400 mt-0.5">3 Top Ads</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live SERP Top 10 Breakdown -->
+      <section>
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Live SERP Top-10 Ranking Breakdown</div>
+          <span class="text-[11px] text-purple-400">Google US • Live Check</span>
+        </div>
+        <div class="border border-white/5 rounded-lg overflow-hidden">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-white/[0.03] text-gray-400 border-b border-white/5">
+              <tr>
+                <th class="p-2.5 w-8">#</th>
+                <th class="p-2.5">Ranking URL</th>
+                <th class="p-2.5 w-14">DA</th>
+                <th class="p-2.5 w-16">Words</th>
+                <th class="p-2.5 w-16">Links</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5 text-gray-300">
+              <tr class="bg-purple-500/[0.04]">
+                <td class="p-2.5 font-bold text-amber-400">1</td>
+                <td class="p-2.5">
+                  <div class="font-medium text-white truncate max-w-[220px]">competitora.com/enterprise-seo</div>
+                  <div class="text-[10px] text-gray-500">Owns Featured Snippet</div>
+                </td>
+                <td class="p-2.5 font-semibold text-emerald-400">84</td>
+                <td class="p-2.5">3,420</td>
+                <td class="p-2.5 text-cyan-400">412</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-bold text-gray-400">2</td>
+                <td class="p-2.5">
+                  <div class="font-medium text-white truncate max-w-[220px]">competitorb.com/platform</div>
+                  <div class="text-[10px] text-gray-500">SiteLinks Enabled</div>
+                </td>
+                <td class="p-2.5 font-semibold text-emerald-400">78</td>
+                <td class="p-2.5">2,890</td>
+                <td class="p-2.5 text-cyan-400">245</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-bold text-gray-400">3</td>
+                <td class="p-2.5">
+                  <div class="font-medium text-white truncate max-w-[220px]">industryleader.com/tools/enterprise</div>
+                </td>
+                <td class="p-2.5 font-semibold text-emerald-400">91</td>
+                <td class="p-2.5">4,100</td>
+                <td class="p-2.5 text-cyan-400">1,820</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-bold text-gray-400">4</td>
+                <td class="p-2.5">
+                  <div class="font-medium text-white truncate max-w-[220px]">searchengineland.com/guide/enterprise</div>
+                </td>
+                <td class="p-2.5 font-semibold text-emerald-400">88</td>
+                <td class="p-2.5">2,150</td>
+                <td class="p-2.5 text-cyan-400">98</td>
+              </tr>
+              <tr class="bg-red-500/[0.04]">
+                <td class="p-2.5 font-bold text-red-400">--</td>
+                <td class="p-2.5">
+                  <div class="font-medium text-red-300">acme-corp.com (You)</div>
+                  <div class="text-[10px] text-red-400">Not in Top 100 • Opportunity Gap</div>
+                </td>
+                <td class="p-2.5 font-semibold text-gray-400">62</td>
+                <td class="p-2.5 text-gray-500">--</td>
+                <td class="p-2.5 text-gray-500">--</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Raw API Technical Payload (JSON) -->
+      <section>
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Raw Technical Payload (JSON)</div>
+          <button class="text-[11px] text-purple-400 hover:text-purple-300">Copy JSON</button>
+        </div>
+        <div class="bg-[#0A0C10] border border-white/10 rounded-lg p-3 font-mono text-[11px] text-gray-300 overflow-x-auto">
+<pre class="text-purple-300">{
+  <span class="text-cyan-300">"keyword"</span>: <span class="text-emerald-300">"enterprise seo platform"</span>,
+  <span class="text-cyan-300">"search_volume"</span>: <span class="text-amber-300">18200</span>,
+  <span class="text-cyan-300">"cpc"</span>: <span class="text-amber-300">6.40</span>,
+  <span class="text-cyan-300">"competition_level"</span>: <span class="text-emerald-300">"HIGH"</span>,
+  <span class="text-cyan-300">"serp_features"</span>: [<span class="text-emerald-300">"featured_snippet"</span>, <span class="text-emerald-300">"people_also_ask"</span>],
+  <span class="text-cyan-300">"top_ranking_domain"</span>: <span class="text-emerald-300">"competitora.com"</span>,
+  <span class="text-cyan-300">"acme_corp_ranked"</span>: <span class="text-red-400">false</span>,
+  <span class="text-cyan-300">"gap_opportunity_score"</span>: <span class="text-amber-300">94</span>
+}</pre>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Drawer Footer Actions -->
+    <div class="p-4 border-t border-white/10 bg-[#161922] flex items-center justify-between">
+      <div class="text-xs text-gray-400">
+        Estimated Opportunity: <span class="text-emerald-400 font-bold">+$1,450/mo</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-white">View Full SERP</button>
+        <button class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white shadow-lg shadow-purple-600/30">+ Add to Strategy</button>
+      </div>
+    </div>
+
+  </aside>
+
+</body>
+</html>
