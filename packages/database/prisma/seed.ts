@@ -106,63 +106,52 @@ async function main() {
     new Map(allMetrics.map((metric) => [metric.metricId, metric])).values()
   );
 
-  console.log(`Seeding ${uniqueMetrics.length} unique metrics into metric_definitions and Metric...`);
+  console.log(`Total raw entries: ${allMetrics.length} | Unique metrics: ${uniqueMetrics.length}`);
 
-  for (const metric of uniqueMetrics) {
-    const studio = mapModuleToStudio(metric.module);
-    const dataSource = inferDataSource(metric.module, metric.metricId);
+  const definitionRows = uniqueMetrics.map((metric) => ({
+    metricKey: metric.metricId,
+    studio: mapModuleToStudio(metric.module),
+    module: metric.module,
+    category: metric.category,
+    subcategory: metric.subCategory ?? null,
+    name: metric.name,
+    valueType: metric.type,
+    dataSource: inferDataSource(metric.module, metric.metricId),
+    weight: metric.weight ?? 1.0,
+    impactLevel: metric.impactLevel ?? null,
+    description: metric.description ?? null,
+    whyItMatters: metric.whyItMatters ?? null,
+  }));
 
-    await prisma.metricDefinition.upsert({
-      where: { metricKey: metric.metricId },
-      update: {
-        studio,
-        module: metric.module,
-        category: metric.category,
-        subcategory: metric.subCategory ?? null,
-        name: metric.name,
-        valueType: metric.type,
-        dataSource,
-        weight: metric.weight ?? 1.0,
-        impactLevel: metric.impactLevel ?? null,
-        description: metric.description ?? null,
-        whyItMatters: metric.whyItMatters ?? null,
-      },
-      create: {
-        metricKey: metric.metricId,
-        studio,
-        module: metric.module,
-        category: metric.category,
-        subcategory: metric.subCategory ?? null,
-        name: metric.name,
-        valueType: metric.type,
-        dataSource,
-        weight: metric.weight ?? 1.0,
-        impactLevel: metric.impactLevel ?? null,
-        description: metric.description ?? null,
-        whyItMatters: metric.whyItMatters ?? null,
-      },
-    });
+  const legacyRows = uniqueMetrics.map((metric) => ({
+    metricId: metric.metricId,
+    name: metric.name,
+    module: metric.module,
+    category: metric.category,
+    subCategory: metric.subCategory,
+    type: metric.type,
+    weight: metric.weight,
+    impactLevel: metric.impactLevel,
+    description: metric.description,
+    whyItMatters: metric.whyItMatters,
+    status: 'pending',
+  }));
 
-    await prisma.metric.upsert({
-      where: { metricId: metric.metricId },
-      update: {},
-      create: {
-        metricId: metric.metricId,
-        name: metric.name,
-        module: metric.module,
-        category: metric.category,
-        subCategory: metric.subCategory,
-        type: metric.type,
-        weight: metric.weight,
-        impactLevel: metric.impactLevel,
-        description: metric.description,
-        whyItMatters: metric.whyItMatters,
-        status: 'pending',
-      },
-    });
-  }
+  const defResult = await prisma.metricDefinition.createMany({
+    data: definitionRows,
+    skipDuplicates: true,
+  });
 
-  console.log(`Seeding completed. ${uniqueMetrics.length} metric definitions seeded.`);
+  const legacyResult = await prisma.metric.createMany({
+    data: legacyRows,
+    skipDuplicates: true,
+  });
+
+  const totalDefs = await prisma.metricDefinition.count();
+  const totalLegacy = await prisma.metric.count();
+  console.log(
+    `Seeding completed. Inserted ${defResult.count} new metric_definitions (total: ${totalDefs}) and ${legacyResult.count} new Metric rows (total: ${totalLegacy}).`
+  );
 }
 
 main()
