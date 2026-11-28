@@ -492,3 +492,58 @@
     display: none;
   }
 }
+
+/* Collapsible Sidebar & Light Mode Telemetry Theme */
+.studios-sidebar.collapsed {
+  width: 68px;
+  padding: 16px 8px;
+}
+
+.studios-sidebar.collapsed .studios-collapse-hide {
+  display: none;
+}
+
+.studios-root.studios-light {
+  background: #F8FAFC;
+  color: #0F172A;
+}
+
+.studios-root.studios-light .studios-sidebar,
+.studios-root.studios-light .studios-topbar {
+  background: #FFFFFF;
+  border-color: #E2E8F0;
+}
+
+.studios-root.studios-light .studios-l1-card,
+.studios-root.studios-light .studios-card,
+.studios-root.studios-light .studios-ws-btn,
+.studios-root.studios-light .studios-cmd-btn,
+.studios-root.studios-light .studios-chip,
+.studios-root.studios-light .studios-ctrl-btn,
+.studios-root.studios-light .studios-btn-outline {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+.studios-root.studios-light .studios-table th {
+  background: #F1F5F9;
+  color: #475569;
+  border-color: #E2E8F0;
+}
+
+.studios-root.studios-light .studios-table td {
+  color: #0F172A;
+  border-color: #E2E8F0;
+}
+
+.studios-root.studios-light .studios-brand-name,
+.studios-root.studios-light .studios-l1-val,
+.studios-root.studios-light .text-white {
+  color: #0F172A;
+}
+
+.studios-root.studios-light .studios-btn-white {
+  background: #0F172A;
+  color: #FFFFFF;
+}

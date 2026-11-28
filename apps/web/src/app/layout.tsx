@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { ClerkProvider } from "@clerk/nextjs";
 import { PostHogAuthBridge } from "@/components/providers/PostHogAuthBridge";
+import { CookieConsentBanner } from "@/components/legal/CookieConsentBanner";
 import "./globals.css";
 
 const inter = localFont({
@@ -59,6 +60,7 @@ export default function RootLayout({
         <body className="bg-[#0A0C10] text-[#F8FAFC]" suppressHydrationWarning>
           <PostHogAuthBridge />
           {children}
+          <CookieConsentBanner />
         </body>
       </html>
     </ClerkProvider>
