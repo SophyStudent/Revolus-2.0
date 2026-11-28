@@ -15,6 +15,8 @@ import { NlpModule } from './nlp/nlp.module';
 import { SerperModule } from './serper/serper.module';
 import { EmailModule } from './email/email.module';
 import { AuthModule } from './auth/auth.module';
+import { IntelligenceModule } from './intelligence/intelligence.module';
+import { WorkspaceModule } from './workspace/workspace.module';
 import { getRedisConnection } from './common/redis/redis.config';
 
 @Module({
@@ -51,6 +53,8 @@ import { getRedisConnection } from './common/redis/redis.config';
         SerperModule,
         EmailModule,
         AuthModule,
+        IntelligenceModule,
+        WorkspaceModule,
     ],
     controllers: [AppController],
     providers: [AppService],

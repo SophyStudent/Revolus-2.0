@@ -8,14 +8,15 @@ export class DataForSeoService {
     private readonly auth: string;
 
     constructor() {
-        const login = process.env.DATAFORSEO_LOGIN || 'admin@seorevolus.com';
-        const password = process.env.DATAFORSEO_PASSWORD || 'd3f7e65c4db66677';
+        const login = process.env.DATAFORSEO_LOGIN?.trim() || '';
+        const password = process.env.DATAFORSEO_PASSWORD?.trim() || '';
 
         if (!login || !password) {
             this.logger.warn('DataForSEO credentials not found in environment variables.');
+            this.auth = '';
+        } else {
+            this.auth = Buffer.from(`${login}:${password}`).toString('base64');
         }
-
-        this.auth = Buffer.from(`${login}:${password}`).toString('base64');
     }
 
     private async post(endpoint: string, data: any): Promise<any> {
