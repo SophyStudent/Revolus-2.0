@@ -1,27 +1,35 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import * as dotenv from 'dotenv';
+import { existsSync } from 'fs';
 import { resolve } from 'path';
 
-// Load environment variables from .env file
-dotenv.config({ path: resolve(__dirname, '../.env') });
+// Load shared root .env first, with local apps/api/.env fallback
+for (const envPath of [
+    resolve(__dirname, '../../../.env'),
+    resolve(process.cwd(), '../../.env'),
+    resolve(__dirname, '../.env'),
+]) {
+    if (existsSync(envPath)) {
+        dotenv.config({ path: envPath });
+        break;
+    }
+}
 
 async function bootstrap() {
-    // Validate required environment variables
     if (!process.env.DATABASE_URL) {
-        console.error('❌ ERROR: DATABASE_URL is not set in environment variables');
-        console.error('Please create a .env file in apps/api/ with DATABASE_URL');
-        console.error('See .env.example for reference');
+        console.error('❌ ERROR: DATABASE_URL is not set in root .env');
+        console.error('Copy .env.example to .env at the repo root and set DATABASE_URL.');
         process.exit(1);
     }
 
     const app = await NestFactory.create(AppModule);
     app.enableCors({
-        origin: true,
+        origin: process.env.CORS_ORIGIN || true,
         methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
         credentials: true,
     });
-    
+
     const port = process.env.PORT || 3005;
     await app.listen(port);
     console.log(`✅ API server running on http://localhost:${port}`);

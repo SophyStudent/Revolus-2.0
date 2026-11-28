@@ -1,4 +1,14 @@
 import { PrismaClient } from '@prisma/client';
+import * as dotenv from 'dotenv';
+import { existsSync } from 'fs';
+import { resolve } from 'path';
+
+for (const envPath of [resolve(__dirname, '../../../.env'), resolve(__dirname, '../.env')]) {
+  if (existsSync(envPath)) {
+    dotenv.config({ path: envPath });
+    break;
+  }
+}
 import { onsiteMetrics } from './seed-data/metrics-onsite';
 import { onsiteMetricsBatch2 } from './seed-data/metrics-onsite-2';
 import { onsiteMetricsBatch3 } from './seed-data/metrics-onsite-3';

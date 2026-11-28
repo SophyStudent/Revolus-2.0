@@ -12,9 +12,9 @@
     "scripts": {
         "build": "tsc",
         "lint": "eslint \"src/**/*.ts\"",
-        "db:generate": "prisma generate",
-        "db:migrate": "prisma migrate dev",
-        "db:push": "prisma db push",
+        "db:generate": "node scripts/prisma-env.js generate",
+        "db:migrate": "node scripts/prisma-env.js migrate dev",
+        "db:push": "node scripts/prisma-env.js db push",
         "db:seed": "ts-node prisma/seed.ts"
     },
     "prisma": {
