@@ -6,6 +6,7 @@ import { RecommendationService } from '../recommendation/recommendation.service'
 import { ScoringService } from '../scoring/scoring.service';
 import { PRISMA_SERVICE } from '../common/database/database.module';
 import { PrismaClient } from '@repo/database';
+import { getRedisConnection } from '../common/redis/redis.config';
 
 @Injectable()
 export class ScanWorker extends BaseWorker {
@@ -17,10 +18,7 @@ export class ScanWorker extends BaseWorker {
     private readonly scoringService: ScoringService,
     @Inject(PRISMA_SERVICE) private readonly prisma: PrismaClient
   ) {
-    super({
-      host: configService.get<string>('REDIS_HOST', 'localhost'),
-      port: configService.get<number>('REDIS_PORT', 6379),
-    }, 'scan');
+    super(getRedisConnection(configService.get<string>('REDIS_URL')) as any, 'scan');
   }
 
   protected async processJob(job: Job): Promise<any> {

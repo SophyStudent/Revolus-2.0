@@ -15,24 +15,7 @@ import { NlpModule } from './nlp/nlp.module';
 import { SerperModule } from './serper/serper.module';
 import { EmailModule } from './email/email.module';
 import { AuthModule } from './auth/auth.module';
-
-function getRedisConnection() {
-    if (process.env.REDIS_URL) {
-        const parsed = new URL(process.env.REDIS_URL);
-        return {
-            host: parsed.hostname,
-            port: parseInt(parsed.port || '6379', 10),
-            username: parsed.username || undefined,
-            password: parsed.password || undefined,
-            tls: parsed.protocol === 'rediss:' ? {} : undefined,
-        };
-    }
-    return {
-        host: process.env.REDIS_HOST || 'localhost',
-        port: parseInt(process.env.REDIS_PORT || '6379', 10),
-        password: process.env.REDIS_PASSWORD || undefined,
-    };
-}
+import { getRedisConnection } from './common/redis/redis.config';
 
 @Module({
     imports: [
@@ -45,16 +28,18 @@ function getRedisConnection() {
             ],
         }),
         DatabaseModule,
-        BullModule.forRoot({
-            connection: getRedisConnection(),
-            defaultJobOptions: {
-                removeOnComplete: true,
-                attempts: 3,
-                backoff: {
-                    type: 'exponential',
-                    delay: 1000,
-                }
-            }
+        BullModule.forRootAsync({
+            useFactory: () => ({
+                connection: getRedisConnection(),
+                defaultJobOptions: {
+                    removeOnComplete: true,
+                    attempts: 3,
+                    backoff: {
+                        type: 'exponential',
+                        delay: 1000,
+                    },
+                },
+            }),
         }),
         QueueModule,
         ScannerModule,
@@ -65,7 +50,7 @@ function getRedisConnection() {
         NlpModule,
         SerperModule,
         EmailModule,
-        AuthModule
+        AuthModule,
     ],
     controllers: [AppController],
     providers: [AppService],
