@@ -23,7 +23,7 @@ async function bootstrap() {
         process.exit(1);
     }
 
-    const app = await NestFactory.create(AppModule);
+    const app = await NestFactory.create(AppModule, { rawBody: true });
     app.enableCors({
         origin: process.env.CORS_ORIGIN || true,
         methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',

@@ -13,6 +13,8 @@ import { RecommendationModule } from './recommendation/recommendation.module';
 import { ScoringModule } from './scoring/scoring.module';
 import { NlpModule } from './nlp/nlp.module';
 import { SerperModule } from './serper/serper.module';
+import { EmailModule } from './email/email.module';
+import { AuthModule } from './auth/auth.module';
 
 function getRedisConnection() {
     if (process.env.REDIS_URL) {
@@ -61,7 +63,9 @@ function getRedisConnection() {
         RecommendationModule,
         ScoringModule,
         NlpModule,
-        SerperModule
+        SerperModule,
+        EmailModule,
+        AuthModule
     ],
     controllers: [AppController],
     providers: [AppService],

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { ClerkProvider } from "@clerk/nextjs";
+import { PostHogAuthBridge } from "@/components/providers/PostHogAuthBridge";
 import "./globals.css";
 
 const inter = localFont({
@@ -21,8 +23,8 @@ const headlineFont = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Revolus - Site Health Intelligence Engine",
-  description: "Advanced SEO SaaS for agencies and businesses.",
+  title: "Revolus 2.0 — Autonomous SEO & GEO Operating System",
+  description: "Enterprise 4-Studio SEO & Generative Engine Optimization Operating System.",
 };
 
 export default function RootLayout({
@@ -31,14 +33,34 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${headlineFont.variable} dark`}
-      suppressHydrationWarning
+    <ClerkProvider
+      appearance={{
+        variables: {
+          colorPrimary: "#FFFFFF",
+          colorBackground: "#101319",
+          borderRadius: "6px",
+        },
+        elements: {
+          card: "border border-[#1E2430] bg-[#101319] text-[#F8FAFC] shadow-none",
+          headerTitle: "text-white",
+          headerSubtitle: "text-[#94A3B8]",
+          formFieldLabel: "text-[#CBD5E1]",
+          formFieldInput: "bg-[#0A0C10] border-[#1E2430] text-[#F8FAFC]",
+          formButtonPrimary: "bg-white text-[#0A0C10] hover:bg-slate-200 font-semibold",
+          footerActionLink: "text-white hover:text-slate-300",
+        },
+      }}
     >
-      <body className="bg-background text-on-surface noise-bg" suppressHydrationWarning>
-        {children}
-      </body>
-    </html>
+      <html
+        lang="en"
+        className={`${inter.variable} ${headlineFont.variable} dark`}
+        suppressHydrationWarning
+      >
+        <body className="bg-[#0A0C10] text-[#F8FAFC]" suppressHydrationWarning>
+          <PostHogAuthBridge />
+          {children}
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }
