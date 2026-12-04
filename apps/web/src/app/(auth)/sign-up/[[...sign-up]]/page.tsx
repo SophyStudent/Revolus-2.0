@@ -31,7 +31,8 @@ export default function SignUpPage() {
         routing="path"
         path="/sign-up"
         signInUrl="/sign-in"
-        forceRedirectUrl="/onboarding"
+        fallbackRedirectUrl="/onboarding"
+        signInFallbackRedirectUrl="/studios"
       />
     </main>
   );

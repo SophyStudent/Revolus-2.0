@@ -93,13 +93,13 @@ export function PasswordResetFlow({ initialTitle }: { initialTitle: string }) {
         {!codeSent ? (
           <form onSubmit={sendCode} className="mt-5 space-y-4">
             <div>
-              <label className="block text-xs font-medium text-[#CBD5E1]">Work Email</label>
+              <label className="block text-xs font-medium text-[#CBD5E1]">Email or Username</label>
               <input
-                type="email"
+                type="text"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@agency.com"
+                placeholder="you@agency.com or username"
                 className="mt-1.5 w-full rounded-md border border-[#1E2430] bg-[#0A0C10] px-3 py-2 text-sm text-white outline-none focus:border-[#5E6AD2]"
               />
             </div>

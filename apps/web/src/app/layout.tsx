@@ -35,6 +35,10 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider
+      signInUrl="/sign-in"
+      signUpUrl="/sign-up"
+      signInFallbackRedirectUrl="/studios"
+      signUpFallbackRedirectUrl="/onboarding"
       appearance={{
         variables: {
           colorPrimary: "#FFFFFF",
