@@ -51,17 +51,34 @@ export default function RootLayout({
       appearance={{
         variables: {
           colorPrimary: "#8B5CF6",
-          colorBackground: "#101319",
-          borderRadius: "6px",
+          colorBackground: "#0C1018",
+          borderRadius: "10px",
         },
         elements: {
-          card: "border border-[#1E2430] bg-[#101319] text-[#F8FAFC] shadow-none",
-          headerTitle: "text-white",
-          headerSubtitle: "text-[#94A3B8]",
-          formFieldLabel: "text-[#CBD5E1]",
-          formFieldInput: "bg-[#0A0C10] border-[#1E2430] text-[#F8FAFC]",
-          formButtonPrimary: "bg-white text-[#0A0C10] hover:bg-slate-200 font-semibold",
-          footerActionLink: "text-white hover:text-slate-300",
+          rootBox: "w-full",
+          cardBox: "w-full shadow-none border-0 bg-transparent",
+          card: "w-full bg-transparent border-0 shadow-none p-0 gap-5",
+          headerTitle: "text-xl font-semibold tracking-tight text-white",
+          headerSubtitle: "text-xs text-[#94A3B8]",
+          socialButtonsBlockButton:
+            "border border-[#26314A] bg-[#111725] text-white hover:bg-[#172035] hover:border-[#8B5CF6]/60 transition rounded-xl py-2.5",
+          socialButtonsBlockButtonText: "text-xs font-semibold text-white",
+          dividerLine: "bg-[#1E2638]",
+          dividerText: "text-[11px] font-mono uppercase text-[#64748B]",
+          formFieldLabel: "text-xs font-medium text-[#CBD5E1]",
+          formFieldInput:
+            "bg-[#070A10] border border-[#1E2638] text-sm text-[#F8FAFC] rounded-xl px-3.5 py-2.5 focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20 transition",
+          formButtonPrimary:
+            "bg-gradient-to-r from-[#8B5CF6] to-[#6366F1] text-white hover:brightness-110 font-semibold text-xs py-2.5 rounded-xl shadow-[0_8px_24px_-6px_rgba(139,92,246,0.65)] transition",
+          otpCodeFieldInput:
+            "bg-[#070A10] border border-[#242D42] text-white font-mono rounded-lg focus:border-[#8B5CF6]",
+          footer: "bg-transparent border-t border-[#192030] pt-4 mt-2",
+          footerActionText: "text-xs text-[#94A3B8]",
+          footerActionLink: "text-xs font-semibold text-[#C4B5FD] hover:text-white",
+          identityPreview: "bg-[#090D15] border border-[#1E2638] rounded-xl",
+          identityPreviewText: "text-xs text-white font-mono",
+          identityPreviewEditButton: "text-xs text-[#A78BFA] hover:text-white",
+          formResendCodeLink: "text-xs text-[#A78BFA] hover:text-white",
         },
       }}
     >
