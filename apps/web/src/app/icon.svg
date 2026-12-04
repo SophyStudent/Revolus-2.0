@@ -1,4 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none">
-  <rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="#141822" stroke="#5E6AD2" stroke-width="1.5"/>
-  <path d="M8 16V8H13C14.65 8 16 9.35 16 11C16 12.65 14.65 14 13 14H8M12.5 14L16 17" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="revGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="21" height="21" rx="5.5" fill="#0B0E18" stroke="url(#revGrad)" stroke-width="1.5"/>
+  <path d="M7.5 16.5V7.5H13C14.8 7.5 16.2 8.9 16.2 10.7C16.2 12.5 14.8 13.8 13 13.8H7.5M12.2 13.8L16.5 17" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

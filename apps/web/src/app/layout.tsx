@@ -23,9 +23,18 @@ const headlineFont = localFont({
   display: "swap",
 });
 
+const jetbrainsMono = localFont({
+  src: [
+    { path: "../../public/fonts/jetbrains-mono-400.woff2", weight: "400", style: "normal" },
+  ],
+  variable: "--font-mono",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Revolus 2.0 — Autonomous SEO & GEO Operating System",
-  description: "Enterprise 4-Studio SEO & Generative Engine Optimization Operating System.",
+  description:
+    "Diagnose 463+ SEO & AI Search signals, stage AST-validated diffs, deploy fixes in 1 click via GitHub PR or Cloudflare Edge with 1.2s rollback.",
 };
 
 export default function RootLayout({
@@ -41,7 +50,7 @@ export default function RootLayout({
       signUpFallbackRedirectUrl="/onboarding"
       appearance={{
         variables: {
-          colorPrimary: "#FFFFFF",
+          colorPrimary: "#8B5CF6",
           colorBackground: "#101319",
           borderRadius: "6px",
         },
@@ -58,7 +67,7 @@ export default function RootLayout({
     >
       <html
         lang="en"
-        className={`${inter.variable} ${headlineFont.variable} dark`}
+        className={`${inter.variable} ${headlineFont.variable} ${jetbrainsMono.variable} dark`}
         suppressHydrationWarning
       >
         <body className="bg-[#0A0C10] text-[#F8FAFC]" suppressHydrationWarning>
