@@ -67,13 +67,37 @@ export interface SafeUrlResult {
   resolvedIps: string[];
 }
 
+async function defaultDnsLookup(hostname: string): Promise<Array<{ address: string; family: number }>> {
+  try {
+    const records = await dns.lookup(hostname, { all: true });
+    if (records.length > 0) return records;
+  } catch {
+    // Fall through to explicit public DNS resolver if OS getaddrinfo has a transient timeout
+  }
+
+  const resolver = new dns.Resolver();
+  resolver.setServers(['1.1.1.1', '8.8.8.8']);
+  const [v4, v6] = await Promise.all([
+    resolver.resolve4(hostname).catch(() => [] as string[]),
+    resolver.resolve6(hostname).catch(() => [] as string[]),
+  ]);
+
+  const combined = [
+    ...v4.map((address) => ({ address, family: 4 })),
+    ...v6.map((address) => ({ address, family: 6 })),
+  ];
+  if (combined.length === 0) {
+    throw new Error(`DNS lookup failed for ${hostname}`);
+  }
+  return combined;
+}
+
 /**
  * Validates URL syntax (http/https only) and resolves DNS to block private/internal IPs (post-DNS SSRF protection).
  */
 export async function validatePublicUrl(
   rawInput: string,
-  lookupFn: (hostname: string) => Promise<Array<{ address: string; family: number }>> = (host) =>
-    dns.lookup(host, { all: true })
+  lookupFn: (hostname: string) => Promise<Array<{ address: string; family: number }>> = defaultDnsLookup
 ): Promise<SafeUrlResult> {
   const trimmed = rawInput.trim();
   const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
